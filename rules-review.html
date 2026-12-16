@@ -238,7 +238,7 @@ async function send(){
   const L=list();
   if(!OPEN()){ for(const r of L){ const a=ans[r.id]||{}; if(!a.res||(a.res==='Change needed'&&!(a.com||'').trim())){document.getElementById('rv_err2').style.display='block';return;} } }
   sending=true; const b=document.getElementById('rv_send'); b.disabled=true; b.textContent="Submitting…";
-  const answers={"Reviewer":who.name,"Review mode":OPEN()?"All rules":"Points to confirm"};
+  const answers={"Review mode":OPEN()?"All rules":"Points to confirm"};
   L.forEach(r=>{const a=ans[r.id]||{}; if(!OPEN()) answers[r.id+" | response"]=a.res||""; answers[r.id+" | comment"]=(a.com||"").trim();});
   answers["General comment"]=(ans._gen||"").trim();
   const p={token:TOKEN,hp:"",responseId:"R"+Date.now()+Math.floor(Math.random()*1000),surveyType:OPEN()?"Rules review (all)":"Rules review",
