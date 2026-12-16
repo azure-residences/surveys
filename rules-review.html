@@ -160,6 +160,9 @@
   .rv-opt.on{border-color:var(--az-dark);background:var(--az-dark);color:#fff}
   .rv-stage{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--az-muted);margin:18px 0 8px;font-weight:600}
   .rv-err{color:#C00000;font-size:12.5px;margin-top:8px;display:none}
+  .rv-sec{margin:20px 0 4px;padding:9px 12px;border-radius:10px;background:var(--az-dark);color:#fff;font-size:13px;font-weight:700}
+  .rv-sec:first-child{margin-top:0}
+  .rv-note{font-size:12.8px;color:var(--az-muted);line-height:1.55;margin:8px 0 0}
   .rv-depts{display:grid;grid-template-columns:1fr;gap:8px}
 </style>
 <script>
@@ -184,7 +187,7 @@ function shell(kicker,title,sub,body){
 function start(){
   const sub = ALL
     ? "Please read the draft rules and add any comment on the rules you wish to. Every comment reaches Quality Assurance directly."
-    : "Choose your department to see the points it is asked to confirm; the related text in each rule is shown in red. Other departments may choose Other department to comment on any rule.";
+    : "Choose your department to see the points it is asked to confirm; the related text in each rule is shown in red. All other rules follow, open for comment. Other departments may choose Other department.";
   let body=`<div class="az-q"><div class="az-qlabel">Your name</div><input class="az-input" id="rv_name" value="${esc(who.name)}" autocomplete="name"></div>`;
   if(ALL){ body+=`<div class="az-q"><div class="az-qlabel">Compound or department</div><input class="az-input" id="rv_dept" value="${esc(who.dept)}"></div>`; }
   else { body+=`<div class="az-q"><div class="az-qlabel">Department</div><div class="rv-depts">`+DEPTS.map(d=>`<div class="rv-opt${who.dept===d?' on':''}" data-d="${esc(d)}">${esc(d)}</div>`).join('')+`</div></div>
@@ -201,28 +204,37 @@ function start(){
     review();
   };
 }
-function list(){ return OPEN() ? RULES : RULES.filter(r=>r.dept===who.dept); }
+function mine(){ return OPEN() ? [] : RULES.filter(r=>r.dept===who.dept); }
+function rest(){ const m=mine().map(r=>r.id); return RULES.filter(r=>m.indexOf(r.id)===-1); }
+function ruleBox(r,ask){
+  const a=ans[r.id]||{};
+  let h=`<div class="rv-rule" data-id="${r.id}"><div class="rv-id">${r.id}</div><div class="rv-title">${esc(r.title)}</div>
+    <div class="rv-text">${rich(r.wording)}</div>`;
+  if(ask){
+    h+=`<div class="rv-ask"><b>To confirm:</b> ${esc(r.ask)}</div>
+    <div class="rv-opts">
+      <div class="rv-opt${a.res==='Confirmed'?' on':''}" data-v="Confirmed">Confirmed</div>
+      <div class="rv-opt${a.res==='Change needed'?' on':''}" data-v="Change needed">Change needed</div></div>`;
+  }
+  return h+`<textarea class="az-textarea" placeholder="${ask?'Your comment or proposed change':'Comment on this rule (optional)'}" data-c="${r.id}">${esc(a.com||"")}</textarea></div>`;
+}
+function group(L,ask){ let h="",last=""; L.forEach(r=>{ if(r.stage!==last){h+=`<div class="rv-stage">${esc(r.stage)}</div>`;last=r.stage;} h+=ruleBox(r,ask); }); return h; }
 function review(){
-  const L=list(); let body="", last="";
-  if(!L.length) body+=`<p class="rv-text">There is no point to confirm for this department. You may still add a general comment below.</p>`;
-  L.forEach(r=>{
-    if(r.stage!==last){ body+=`<div class="rv-stage">${esc(r.stage)}</div>`; last=r.stage; }
-    const a=ans[r.id]||{};
-    body+=`<div class="rv-rule" data-id="${r.id}"><div class="rv-id">${r.id}</div><div class="rv-title">${esc(r.title)}</div>
-      <div class="rv-text">${rich(r.wording)}</div>`;
-    if(!OPEN()){
-      body+=`<div class="rv-ask"><b>To confirm:</b> ${esc(r.ask)}</div>
-      <div class="rv-opts">
-        <div class="rv-opt${a.res==='Confirmed'?' on':''}" data-v="Confirmed">Confirmed</div>
-        <div class="rv-opt${a.res==='Change needed'?' on':''}" data-v="Change needed">Change needed</div></div>`;
-    }
-    body+=`<textarea class="az-textarea" placeholder="${OPEN()?'Comment on this rule (optional)':'Your comment or proposed change'}" data-c="${r.id}">${esc(a.com||"")}</textarea></div>`;
-  });
+  const M=mine(), O=rest(); let body="";
+  if(M.length){
+    body+=`<div class="rv-sec">Part 1: points for your department</div>`+group(M,true);
+    body+=`<div class="rv-sec">Part 2: the other rules (optional)</div>
+      <p class="rv-note">These rules are shown for your information. You may comment on any of them; leave a rule blank if you have no comment.</p>`;
+  }
+  body+=group(O,false);
   body+=`<div class="az-q"><div class="az-qlabel">General comment (optional)</div><textarea class="az-textarea" id="rv_gen">${esc(ans._gen||"")}</textarea></div>
-    <div class="rv-err" id="rv_err2">Please answer every point, and add a comment where a change is needed.</div>
+    <div class="rv-err" id="rv_err2">Please answer every point in Part 1, and add a comment where a change is needed.</div>
     <button class="az-next" id="rv_send" style="max-width:none;width:100%;margin-top:10px">Submit</button>
     <div class="az-foot" style="text-align:center;margin-top:10px"><a href="#" id="rv_back">Back</a></div>`;
-  root.innerHTML=shell(esc(who.dept==="Other department"?other:who.dept), OPEN()?"Draft rules":"Points to confirm", OPEN()?"Add a comment on any rule. Leave a rule blank if you have no comment.":"Choose Confirmed or Change needed for each point. A comment is required where a change is needed.", body);
+  const sub = M.length
+    ? "Part 1 lists the points your department is asked to confirm: choose Confirmed or Change needed for each, with a comment where a change is needed. Part 2 shows the other rules, where you may comment if you wish."
+    : "Add a comment on any rule. Leave a rule blank if you have no comment.";
+  root.innerHTML=shell(esc(who.dept==="Other department"?other:who.dept), M.length?"Points to confirm":"Draft rules", sub, body);
   root.querySelectorAll('.rv-rule').forEach(box=>{
     const id=box.dataset.id;
     box.querySelectorAll('.rv-opt').forEach(o=>o.onclick=()=>{ans[id]=ans[id]||{};ans[id].res=o.dataset.v;box.querySelectorAll('.rv-opt').forEach(x=>x.classList.toggle('on',x===o));});
@@ -235,11 +247,12 @@ function review(){
 }
 async function send(){
   if(sending)return;
-  const L=list();
-  if(!OPEN()){ for(const r of L){ const a=ans[r.id]||{}; if(!a.res||(a.res==='Change needed'&&!(a.com||'').trim())){document.getElementById('rv_err2').style.display='block';return;} } }
+  const M=mine();
+  { for(const r of M){ const a=ans[r.id]||{}; if(!a.res||(a.res==='Change needed'&&!(a.com||'').trim())){document.getElementById('rv_err2').style.display='block';return;} } }
   sending=true; const b=document.getElementById('rv_send'); b.disabled=true; b.textContent="Submitting…";
   const answers={"Review mode":OPEN()?"All rules":"Points to confirm"};
-  L.forEach(r=>{const a=ans[r.id]||{}; if(!OPEN()) answers[r.id+" | response"]=a.res||""; answers[r.id+" | comment"]=(a.com||"").trim();});
+  M.forEach(r=>{answers[r.id+" | response"]=(ans[r.id]||{}).res||"";});
+  RULES.forEach(r=>{answers[r.id+" | comment"]=((ans[r.id]||{}).com||"").trim();});
   answers["General comment"]=(ans._gen||"").trim();
   const p={token:TOKEN,hp:"",responseId:"R"+Date.now()+Math.floor(Math.random()*1000),surveyType:OPEN()?"Rules review (all)":"Rules review",
     ts:new Date().toISOString(),responseDate:new Date().toISOString().slice(0,10),password:"",compound:(who.dept==="Other department"?other:who.dept),name:who.name,answers};
