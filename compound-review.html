@@ -224,17 +224,17 @@ function review(){
     const a=ans[r.id]||{};
     body+=`<div class="rv-rule" data-id="${r.id}"><div class="rv-id">${r.id}</div><div class="rv-title">${esc(r.title)}</div>
       <div class="rv-text">${esc(r.wording)}</div>
-      <div class="rv-opts"><div class="rv-opt${a.res==='Agree'?' on':''}" data-v="Agree">Agree</div><div class="rv-opt${a.res==='Comment'?' on':''}" data-v="Comment">I have a comment</div></div>
-      <textarea class="az-textarea" placeholder="Your comment or proposed change" data-c="${r.id}" style="display:${a.res==='Comment'?'block':'none'}">${esc(a.com||"")}</textarea></div>`;
+      <div class="rv-opts"><div class="rv-opt${a.open?' on':''}" data-v="Comment">${a.open?'Remove comment':'Add a comment'}</div></div>
+      <textarea class="az-textarea" placeholder="Your comment or proposed change" data-c="${r.id}" style="display:${a.open?'block':'none'}">${esc(a.com||"")}</textarea></div>`;
   });
   body+=`<div class="az-q"><div class="az-qlabel">General comment (optional)</div><textarea class="az-textarea" id="gen">${esc(ans._gen||"")}</textarea></div>
-    <div class="rv-err" id="err">Please answer every rule, and write your comment where you chose "I have a comment".</div>
+    <p class="rv-note" style="margin:6px 0 0">Submitting confirms your agreement with every rule you did not comment on.</p>
     <button class="az-next" id="send" style="max-width:none;width:100%;margin-top:10px">Submit</button>`;
   root.innerHTML=shell(esc(auth.compound),"Final review of the offboarding rules",
-    `For each rule, choose Agree, or I have a comment and write it. Your answers reach Quality Assurance directly.`,body);
+    `Read the rules and add a comment only where you have one. Your answers reach Quality Assurance directly.`,body);
   root.querySelectorAll('.rv-rule').forEach(box=>{const id=box.dataset.id, ta=box.querySelector('textarea');
-    box.querySelectorAll('.rv-opt').forEach(o=>o.onclick=()=>{ans[id]=ans[id]||{};ans[id].res=o.dataset.v;
-      box.querySelectorAll('.rv-opt').forEach(x=>x.classList.toggle('on',x===o));ta.style.display=o.dataset.v==='Comment'?'block':'none';if(o.dataset.v==='Comment')ta.focus();});
+    box.querySelectorAll('.rv-opt').forEach(o=>o.onclick=()=>{ans[id]=ans[id]||{};ans[id].open=!ans[id].open;
+      o.classList.toggle('on',ans[id].open);o.textContent=ans[id].open?'Remove comment':'Add a comment';ta.style.display=ans[id].open?'block':'none';if(ans[id].open)ta.focus();else{ta.value='';ans[id].com='';}});
     ta.oninput=()=>{ans[id]=ans[id]||{};ans[id].com=ta.value;};});
   document.getElementById('gen').oninput=e=>{ans._gen=e.target.value;};
   document.getElementById('send').onclick=send;
@@ -242,11 +242,9 @@ function review(){
 }
 async function send(){
   if(sending)return;
-  for(const r of RULES){const a=ans[r.id]||{}; if(!a.res||(a.res==='Comment'&&!(a.com||'').trim())){document.getElementById('err').style.display='block';
-    document.querySelector('.rv-rule[data-id="'+r.id+'"]').scrollIntoView({behavior:'smooth',block:'center'});return;}}
   sending=true; const b=document.getElementById('send'); b.disabled=true; b.textContent="Submitting…";
   const answers={"Review mode":"Compound review"};
-  RULES.forEach(r=>{const a=ans[r.id]; answers[r.id+" | response"]=a.res; answers[r.id+" | comment"]=a.res==='Comment'?(a.com||'').trim():"";});
+  RULES.forEach(r=>{const c=((ans[r.id]||{}).com||'').trim(); answers[r.id+" | response"]=c?"Comment":"Agree"; answers[r.id+" | comment"]=c;});
   answers["General comment"]=(ans._gen||"").trim();
   const p={token:TOKEN,hp:"",responseId:"C"+Date.now()+Math.floor(Math.random()*1000),surveyType:"Rules review (compounds)",
     ts:new Date().toISOString(),responseDate:new Date().toISOString().slice(0,10),password:auth.password,compound:auth.compound,name:auth.manager,answers};
