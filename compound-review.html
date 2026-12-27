@@ -196,8 +196,8 @@ function shell(kicker,title,sub,body){
     <div class="az-body">${body}</div></div></div></div>`;}
 function signin(){
   root.innerHTML=shell("Compound review","Final review of the offboarding rules",
-   "These are the rules of the Resident Offboarding Standard, built from your assessments and agreed with the departments. Please sign in with your compound access code.",
-   `<div class="az-q"><div class="az-qlabel">Compound access code</div><input class="az-input" id="pin" autocomplete="off"></div>
+   "These are the rules of the Resident Offboarding Standard, built from your assessments and agreed with the departments. Please sign in with the same access code you use for the AZR Cases Tracker.",
+   `<div class="az-q"><div class="az-qlabel">Access code</div><input class="az-input" id="pin" autocomplete="off"></div>
     <div class="rv-err" id="hint" style="display:block;min-height:18px"></div>
     <button class="az-next" id="go" style="max-width:none;width:100%;margin-top:10px">Continue</button>`);
   const go=document.getElementById('go'), pin=document.getElementById('pin'), hint=document.getElementById('hint');
