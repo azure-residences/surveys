@@ -231,7 +231,7 @@ function review(){
     <p class="rv-note" style="margin:6px 0 0">Submitting confirms your agreement with every rule you did not comment on.</p>
     <button class="az-next" id="send" style="max-width:none;width:100%;margin-top:10px">Submit</button>`;
   root.innerHTML=shell(esc(auth.compound),"Final review of the offboarding rules",
-    `Hi ${esc(auth.manager)}, please read the rules and add a comment only where you have one. Your answers reach Quality Assurance directly.`,body);
+    `Hi ${esc(auth.manager)}, please read the rules and add a comment only where you have one. Your answers reach Quality Assurance directly. <a href="offboarding-sequence.html" target="_blank" style="color:#fff;text-decoration:underline">View the target move-out sequence</a>.`,body);
   root.querySelectorAll('.rv-rule').forEach(box=>{const id=box.dataset.id, ta=box.querySelector('textarea');
     box.querySelectorAll('.rv-opt').forEach(o=>o.onclick=()=>{ans[id]=ans[id]||{};ans[id].open=!ans[id].open;
       o.classList.toggle('on',ans[id].open);o.textContent=ans[id].open?'Remove comment':'Add a comment';ta.style.display=ans[id].open?'block':'none';if(ans[id].open)ta.focus();else{ta.value='';ans[id].com='';}});
