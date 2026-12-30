@@ -274,7 +274,8 @@ function review(){
     <p class="rv-note" style="text-align:center;margin-top:8px">You may submit now, or continue below to comment on the chapters of the manual.</p>`;
   body+=`<div class="rv-sec">Part ${M.length?3:2}: the manual, chapter by chapter (optional)</div>
     <p class="rv-note">Open a chapter below to comment on it, naming the clause; leave it closed if you have no comment.</p>
-    <a class="rv-live" href="${AIMS_LIVE}" target="_blank" rel="noopener">Open the AIMS Manual in AIMS Live &#8599;</a>`+CHAPTERS.map(chBox).join('');
+    <a class="rv-live" href="${AIMS_LIVE}" target="_blank" rel="noopener">Open the AIMS Manual in AIMS Live &#8599;</a>
+    <p class="rv-note" style="text-align:center;margin:-6px 0 14px">AIMS Live asks for an access code. If you do not have it or have forgotten it, contact Quality Assurance at <a href="mailto:m.almasmum@azure.sa?subject=AIMS%20Live%20access%20code">m.almasmum@azure.sa</a>.</p>`+CHAPTERS.map(chBox).join('');
   body+=`<div class="az-q" style="margin-top:18px"><div class="az-qlabel">General comment (optional)</div><textarea class="az-textarea" id="rv_gen">${esc(ans._gen||"")}</textarea></div>
     <div class="rv-err rv-err2">Please answer every point in Part 1, and add a comment where a change is needed.</div>
     <button class="az-next rv-send" style="max-width:none;width:100%;margin-top:10px">Submit</button>
