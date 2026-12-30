@@ -183,34 +183,34 @@ const DEPTS=["Operations","Facility Management","Finance","Property Management",
 const ASKS=[
  {id:"R-1",dept:["Operations","Facility Management"],ref:"Clause 2.9",title:"Rating scale for contracted FM service providers",
   wording:"Clause 2.9 already rates compounds: 90 to 100 Excellent, 80 to 89 Good, 70 to 79 Needs Improvement, below 70 Critical. Proposed addition: [[The bands above apply to compounds and internal Azure teams. Contracted FM service providers are assessed against a stricter five-band scale, reflecting the higher performance threshold expected of external providers under contract: 98 to 100 Excellent; 95 to 97.99 Good; 85 to 94.99 Needs Improvement; 70 to 84.99 Unsatisfactory; Below 70 Critical.]] This scale applies solely to the evaluation of contracted FM service providers. Compound and internal team ratings continue to use the institutional bands above.",
-  ask:"Adoption of this five-band scale in AIMS for contracted FM service providers only. The scale comes from the FM package (FRM-B-15).",type:"confirm"},
+  ask:"Do you agree to adopt this five-band scale in AIMS for contracted FM service providers only? (The scale comes from the FM package, FRM-B-15.)",type:"confirm"},
  {id:"R-2",dept:["Operations"],ref:"Clause 2.10",title:"Closure time for each finding severity level",
   wording:"Every finding is classified Critical, High, Medium or Low (Finding Severity Quick Reference, already in use). Closure time: [[Critical within 24 hours]]; High within 48 hours; Medium within 7 days; Low within 14 days.",
-  ask:"The closure time for Critical findings (24 hours). High, Medium and Low keep the closure times already approved in AIMS.",type:"confirm"},
+  ask:"Do you agree that Critical findings are closed within 24 hours? (High, Medium and Low keep the closure times already approved in AIMS.)",type:"confirm"},
  {id:"R-3",dept:["Operations"],ref:"Annex A, Chapter 12",title:"Resident and occupant data complete before handover (KPI)",
   wording:"Resident Onboarding Standard (AIMS-STD-01-26), Appendix A, lists this KPI with the figure [[To be set]], to be fixed with the owning department before it is added to Annex A. Rule P-09 allows the data to be completed at handover.",
-  ask:"The target for this KPI.",type:"figure"},
+  ask:"What percentage of new residents should have complete resident and occupant data before handover? (The Standard allows data to be completed at handover, so the target is below 100%.)",type:"figure",ph:"Target, for example 95%"},
  {id:"R-4",dept:["Operations"],ref:"Annex A, Chapter 12",title:"Welcome materials issued, receipt recorded (KPI)",
   wording:"Resident Onboarding Standard (AIMS-STD-01-26), Appendix A, lists this KPI with the figure [[To be set]]. Rule P-13 requires every new resident to receive the standard materials set, with receipt recorded.",
-  ask:"The target for this KPI.",type:"figure"},
+  ask:"What percentage of handovers should have the welcome materials issued with receipt recorded?",type:"figure",ph:"Target, for example 100%"},
  {id:"R-5",dept:["Finance"],ref:"Annex A, Chapter 12",title:"Contract posted from Future to Current at handover (SLA)",
   wording:"Resident Onboarding Standard (AIMS-STD-01-26), Appendix A, lists this service time with the figure [[To be set]]. Rule P-16 states that Finance posts the contract to Current at handover, without delay.",
-  ask:"The time limit for posting the contract to Current after handover.",type:"figure"},
+  ask:"Within how long after handover should Finance post the contract from Future to Current?",type:"figure",ph:"Time limit, for example same day"},
  {id:"R-6",dept:["Property Management"],ref:"Clause 21.7 and Annex A, Chapter 21",title:"Ejar registration compliance target",
   wording:"Clause 21.7 states Ejar compliance rate [[100% mandatory]]. Annex A sets Ejar Registration Compliance at [[98% or more]]. The Resident Onboarding Standard lists Ejar compliance at 100%.",
-  ask:"Which target applies, so that AIMS states one figure.",type:"choice",choices:["100%","98% or more"]},
+  ask:"Which Ejar registration target should AIMS state?",type:"choice",choices:["100%","98% or more"]},
  {id:"R-7",dept:["Human Resources"],ref:"New clause 22.11",title:"AIMS awareness for new employees",
   wording:"Every new Head Office and compound employee is introduced to AIMS as part of onboarding: its purpose, how to find controlled documents in AIMS Live, and the documents that apply to the employee's role. [[HR records completion in the employee's onboarding record.]] Department heads ensure that new policies and procedures in their area refer to AIMS as the governing reference.",
-  ask:"HR's role: recording completion in the onboarding record.",type:"confirm"},
+  ask:"Do you agree that HR records the completion of AIMS awareness in each new employee's onboarding record?",type:"confirm"},
  {id:"R-8",dept:["Procurement","Operations"],ref:"Clause 18.13",title:"Quality review before contract approval",
   wording:"[[Quality Assurance reviews every new or renewed operational service contract before final approval, limited to five areas: scope, KPIs, SLAs, auditability, and reporting.]] The review confirms alignment with AIMS and Annex A. It does not cover pricing, commercial, procurement, or legal terms, and it carries no veto; the outcome is recorded with the contract file.",
-  ask:"The review step before final approval of operational service contracts.",type:"confirm"}
+  ask:"Do you agree to add a Quality review, limited to these five areas, before final approval of new or renewed operational service contracts?",type:"confirm"}
 ];
 
 /* Part 2: changes for information */
 const INFO=[
  {ref:"Clause 2.10",title:"Finding severity and closure acceptance",text:"The four severity levels from the Finding Severity Quick Reference, and the case closure acceptance criteria issued to compounds on 30 September 2026, are written into AIMS."},
- {ref:"Clauses 1.11 and 22.4",title:"Interim amendments and releases",text:"Changes between releases are issued as Interim Amendment Notices, approved by the Quality Assurance Manager with the head of the department that owns the content, and recorded in the AIMS Amendment Log. The manual is consolidated once a year."},
+ {ref:"Clauses 1.11 and 22.4",title:"Interim amendments and releases",text:"Changes between releases are issued as Interim Amendment Notices and recorded in the AIMS Amendment Log. The manual is consolidated once a year."},
  {ref:"Clause 22.5",title:"Operational Library",text:"The Master Document Register is kept in AIMS Live as the Operational Library (Policies, SOPs, Standards, Plans). Each department governs its own documents; Quality Assurance governs the register."},
  {ref:"Clause 19.14",title:"Event surveys",text:"One line from the signed Tenant Feedback and Survey Governance policy is added: compound management may run short event surveys on an approved template, coordinated through Quality Assurance."},
  {ref:"Chapters 12 and 21",title:"Resident lifecycle standards",text:"References to the Resident Onboarding Standard (AIMS-STD-01-26) and the Resident Offboarding Standard (AIMS-STD-02-26, on approval) are added."},
@@ -256,7 +256,7 @@ function askBox(r){
   } else if(r.type==="choice"){
     h+=`<div class="rv-opts">`+r.choices.map(c=>`<div class="rv-opt${a.res===c?' on':''}" data-v="${esc(c)}">${esc(c)}</div>`).join('')+`</div>`;
   } else {
-    h+=`<input class="az-input" data-f="${r.id}" placeholder="Figure (required)" value="${esc(a.res||'')}" style="margin:8px 0">`;
+    h+=`<input class="az-input" data-f="${r.id}" placeholder="${esc(r.ph||'Your answer (required)')}" value="${esc(a.res||'')}" style="margin:8px 0">`;
   }
   return h+`<textarea class="az-textarea" placeholder="Your comment or proposed change" data-c="${r.id}">${esc(a.com||"")}</textarea></div>`;
 }
